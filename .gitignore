@@ -1,0 +1,13 @@
+data/raw/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+*.pt
+*.bin
+adapters/
+results/raw/
+.env
+.env.*
