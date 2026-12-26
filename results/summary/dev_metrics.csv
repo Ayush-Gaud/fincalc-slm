@@ -1,0 +1,5 @@
+run,n,correct,wrong,failed,accuracy,success_rate,parsed,exact_program,newly_parsed,recovered_correct,wrapper_accuracy,hit_token_limit
+E2,200,5,11,184,0.025,0.08,16,4,0,0,0.025,5
+E3,200,52,120,28,0.26,0.86,172,42,0,0,0.26,1
+epoch_1,200,148,52,0,0.74,1.0,200,141,0,0,0.74,0
+epoch_2,200,149,51,0,0.745,1.0,200,141,0,0,0.745,0

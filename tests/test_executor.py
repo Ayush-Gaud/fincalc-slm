@@ -73,6 +73,11 @@ def test_three_steps_are_rejected():
     assert parsed.status == "unsupported_length"
 
 
+def test_extra_parenthesis_between_operations_is_not_repaired():
+    assert execute_program("add(1, 2)), multiply(#0, 4)").status == "parse_error"
+    assert execute_program("add(1, 2) , multiply(#0, 4)").value == 12
+
+
 def test_extra_text_is_rejected():
     parsed = parse_program("the answer is divide(10, 2)")
     assert parsed.status == "parse_error"

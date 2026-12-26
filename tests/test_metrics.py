@@ -55,6 +55,21 @@ def test_wrapper_does_not_search_inside_prose():
     assert score_program(text, GOLD, rule="wrapper").status == "F"
 
 
+def test_removal_is_distinct_from_execution_and_correctness():
+    for body in ("gibberish", "divide(1, 0)", "Program: " + CORRECT):
+        score = score_program("Program: " + body, GOLD, "wrapper")
+        assert score.wrapper_removed and not score.recovered
+        assert not score.recovered_correct
+    wrong = score_program("Program: " + WRONG_DENOM, GOLD, "wrapper")
+    assert wrong.recovered and not wrong.recovered_correct
+    assert score_program("Program: " + CORRECT, GOLD, "wrapper").recovered_correct
+
+
+def test_only_plain_fences_are_accepted():
+    assert strip_wrapper("```python\n" + CORRECT + "\n```") is None
+    assert strip_wrapper("```\r\n" + CORRECT + "\r\n```") == CORRECT
+
+
 def test_direct_answer_percent_converts_to_decimal():
     scored = score_direct_answer("53%", 0.53)
     assert scored.status == "C"

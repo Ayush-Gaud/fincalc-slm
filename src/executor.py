@@ -43,7 +43,7 @@ STEP_RE = re.compile(
 NUMBER_RE = re.compile(r"^-?(?:\d+(?:\.\d*)?|\.\d+)$")
 PERCENT_RE = re.compile(r"^-?(?:\d+(?:\.\d*)?|\.\d+)%$")
 REF_RE = re.compile(r"^#(\d+)$")
-STEP_SPLIT_RE = re.compile(r"\)\s*,\s*")
+STEP_SPLIT_RE = re.compile(r"(?<=\))\s*,\s*")
 
 
 @dataclass
@@ -90,14 +90,8 @@ def parse_atom(token: str) -> Tuple[str, Optional[float], Optional[int]]:
 
 
 def split_steps(program: str) -> List[str]:
-    parts = STEP_SPLIT_RE.split(program.strip())
-    steps = []
-    for i, part in enumerate(parts):
-        piece = part.strip()
-        if i < len(parts) - 1 and not piece.endswith(")"):
-            piece += ")"
-        steps.append(piece)
-    return steps
+    # Preserve every closing parenthesis so a malformed first step stays malformed.
+    return STEP_SPLIT_RE.split(program.strip())
 
 
 def parse_program(text: str) -> ExecutionResult:

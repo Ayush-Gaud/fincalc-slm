@@ -6,9 +6,9 @@ import re
 from dataclasses import dataclass
 from typing import Optional
 
-from src.executor import ExecutionResult, execute_program, numbers_match, round_finqa
+from .executor import ExecutionResult, execute_program, numbers_match, round_finqa
 
-FENCE_RE = re.compile(r"^```(?:[A-Za-z0-9_-]+)?\n(.*)\n```$", re.DOTALL)
+FENCE_RE = re.compile(r"^```\r?\n(.*?)\r?\n```$", re.DOTALL)
 DIRECT_NUMBER_RE = re.compile(r"^-?(?:\d+(?:\.\d*)?|\.\d+)$")
 DIRECT_PERCENT_RE = re.compile(r"^-?(?:\d+(?:\.\d*)?|\.\d+)%$")
 
@@ -18,8 +18,13 @@ class ScoreResult:
     rule: str
     status: str  # F, W, or C
     execution: ExecutionResult
-    recovered: bool = False
+    recovered: bool = False  # A wrapper was removed and the program executed.
     predicted_value: Optional[float] = None
+    wrapper_removed: bool = False
+
+    @property
+    def recovered_correct(self) -> bool:
+        return self.recovered and self.status == "C"
 
 
 def strip_wrapper(text: str) -> Optional[str]:
@@ -73,7 +78,8 @@ def score_program(prediction: str, gold_exe_ans: float, rule: str = "strict") ->
         rule=rule,
         status=_status_from_execution(wrapped_exec, gold_exe_ans),
         execution=wrapped_exec,
-        recovered=True,
+        wrapper_removed=True,
+        recovered=wrapped_exec.ok,
         predicted_value=wrapped_exec.value,
     )
 

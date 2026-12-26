@@ -74,10 +74,8 @@ def ordered_gold_evidence(example: dict) -> List[Tuple[str, str]]:
 
 
 def format_evidence(example: dict) -> str:
-    lines = []
-    for key, text in ordered_gold_evidence(example):
-        lines.append(f"{key}: {text.strip()}")
-    return "\n".join(lines)
+    """Match E4 inputs. Source keys control order but never appear as labels."""
+    return "\n".join(text.strip() for _, text in ordered_gold_evidence(example))
 
 
 def eligible_examples(split: str) -> List[dict]:

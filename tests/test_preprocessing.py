@@ -42,6 +42,7 @@ def test_gold_evidence_is_source_ordered():
     keys = [key for key, _ in ordered_gold_evidence(example)]
     assert set(keys) == {"table_7", "text_5"}
     evidence = format_evidence(example)
+    assert evidence == "\n".join(text.strip() for _, text in ordered_gold_evidence(example))
     assert "15553" in evidence
     assert "7376" in evidence
     pre_len = len(example["pre_text"])
@@ -49,3 +50,10 @@ def test_gold_evidence_is_source_ordered():
         assert keys == ["text_5", "table_7"]
     else:
         assert keys == ["table_7", "text_5"]
+
+
+def test_labels_are_only_used_for_ordering():
+    ex = {"pre_text": ["intro"], "qa": {"gold_inds": {
+        "text_1": " conclusion ", "table_2": " values ", "text_0": " intro "
+    }}}
+    assert format_evidence(ex) == "intro\nvalues\nconclusion"

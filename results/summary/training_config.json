@@ -1,0 +1,21 @@
+{
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+  "dataset_commit": "0f16e2867befa6840783e58be38c9efb9229d742",
+  "prompt": "Generate a calculation program using add(a, b), subtract(a, b),\nmultiply(a, b) or divide(a, b). Use one or two operations.\nWrite numeric values directly, without $ signs or variable names.\nFor a two-step program, use #0 for the first result and separate\nthe operations with a comma and space.\nExpress ratios and percentages as decimals, for example 0.25 for 25%.\nReturn only the calculation program.\n\nEvidence:\n{evidence}\n\nQuestion:\n{question}\n",
+  "epochs": 2,
+  "micro_batch": 2,
+  "gradient_accumulation": 8,
+  "learning_rate": 0.0002,
+  "max_len": 1024,
+  "seed": 42,
+  "training_examples": 5424,
+  "gpu": "Tesla T4",
+  "versions": {
+    "torch": "2.11.0+cu130",
+    "transformers": "5.20.2",
+    "peft": "0.21.2",
+    "bitsandbytes": "0.51.0",
+    "accelerate": "1.15.0"
+  }
+}
