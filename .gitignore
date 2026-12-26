@@ -11,3 +11,9 @@ adapters/
 results/raw/
 .env
 .env.*
+*.safetensors
+*.zip
+E4/
+pilot_predictions.jsonl
+results/private/
+fincalc-eval/

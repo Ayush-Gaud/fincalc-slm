@@ -1,0 +1,3 @@
+epoch,steps,mean_logged_loss,missing_gradient_norms
+1,339,0.12347545106033314,0
+2,339,0.048926468447327814,0

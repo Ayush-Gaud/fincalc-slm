@@ -1,0 +1,8 @@
+# Only for a fresh environment. For the running Kaggle notebook, reuse its
+# existing training packages. The exact versions are recorded in E4/config.json.
+torch
+transformers
+peft
+accelerate
+bitsandbytes
+matplotlib

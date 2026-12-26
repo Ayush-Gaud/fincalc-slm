@@ -1,0 +1,34 @@
+{
+  "seed": 42,
+  "dev_by_steps": {
+    "1": 125,
+    "2": 75
+  },
+  "demonstrations": [
+    "CDW/2014/page_55.pdf-1",
+    "INTC/2013/page_71.pdf-4",
+    "ETR/2008/page_376.pdf-2"
+  ],
+  "pilot_dev_ids": [
+    "PM/2014/page_67.pdf-2",
+    "PM/2017/page_99.pdf-3",
+    "AMT/2005/page_105.pdf-1",
+    "APD/2019/page_48.pdf-2",
+    "BLK/2013/page_125.pdf-3",
+    "LMT/2010/page_42.pdf-1",
+    "ZBH/2003/page_58.pdf-4",
+    "DRE/2007/page_59.pdf-2",
+    "UNP/2013/page_54.pdf-2",
+    "UNP/2014/page_35.pdf-3",
+    "AOS/2004/page_11.pdf-2",
+    "UNP/2014/page_35.pdf-1",
+    "IPG/2008/page_93.pdf-4",
+    "C/2008/page_102.pdf-2",
+    "ETR/2008/page_377.pdf-4",
+    "GS/2012/page_165.pdf-2",
+    "ETR/2002/page_24.pdf-1",
+    "ETR/2002/page_86.pdf-3",
+    "LMT/2017/page_80.pdf-2",
+    "AAP/2011/page_28.pdf-1"
+  ]
+}

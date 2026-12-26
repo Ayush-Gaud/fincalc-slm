@@ -9,7 +9,8 @@ FinQA is stored locally at `data/raw/FinQA` and is not copied into this folder.
 Download:
 
 ```text
-git clone --depth 1 https://github.com/czyssrs/FinQA.git data/raw/FinQA
+git clone https://github.com/czyssrs/FinQA.git data/raw/FinQA
+git -C data/raw/FinQA checkout --detach 0f16e2867befa6840783e58be38c9efb9229d742
 ```
 
 The clone used for this project is pinned to the commit above.
@@ -24,7 +25,9 @@ The clone used for this project is pinned to the commit above.
 | Dev | 883 | 767 |
 | Test | 1,147 | 1,004 |
 
-The model input is the question plus `gold_inds`, ordered by source position: pre-text, table rows, then post-text. `program`, `exe_ans`, `answer`, and `steps` stay hidden at evaluation time except as training targets or scoring references.
+For the query, the model sees the question and the text values of `gold_inds` in source order (pre-text, table rows, post-text). Each trimmed evidence string occupies its own line. Keys such as `text_0` and `table_2` are used only to order those lines. The query's `program`, `exe_ans`, `answer`, and `steps` stay hidden during generation. E3 prepends three training examples with their reference programs.
+
+`evaluation.json` fixes the three E3 training IDs, the original pilot IDs to exclude from development, and the sampling seed. Demonstrations are held constant between development, test and diagnostics. The pilot used different demonstrations and is reported separately.
 
 Pages do not overlap across the official splits. The same company and year can still appear on different pages.
 
