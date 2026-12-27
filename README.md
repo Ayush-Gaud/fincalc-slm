@@ -21,6 +21,8 @@ All four systems were evaluated on the same 1,004 public test questions.
 
 E3 receives three [fixed training demonstrations](data/evaluation.json). E2 and E4 receive identical prompts. "Failed" means the output could not be parsed or executed under the strict scoring rules.
 
+E1 reached the 96-token generation limit on 429 of 1,004 questions, so its score reflects this fixed output budget and strict parsing rule. E4 matched the normalised reference program exactly on 695 questions and matched the reference number on 746.
+
 The primary score uses strict parsing. A secondary check removes one leading `Program:` label or one pair of plain Markdown fences. This recovered no additional correct answers for any program-based run, so accuracy after wrapper removal is the same as the strict accuracy above.
 
 ### Changes on the same questions
@@ -31,6 +33,10 @@ The primary score uses strict parsing. A secondary check removes one leading `Pr
 | E3 → E4 | 134 | 385 | 29 | 62 |
 
 Compared with E3, E4 corrected 519 questions and regressed on 29, a net gain of 490 questions (48.8 percentage points). Both systems were correct on 227 questions. See the [full transition counts](results/summary/test_transitions.csv).
+
+E3 and E4 both produced executable programs on **807 questions**. On this subset, E3 got **256 (31.7%)** correct and E4 got **612 (75.8%)**. E4 corrected 385 of E3's incorrect answers, while 29 answers that E3 got right became incorrect with E4. Both were wrong on the remaining 166. This indicates that fine-tuning improved calculation selection even when both outputs could already execute.
+
+This subset is defined by the outputs of both models, and E3 also receives three demonstrations. The full 1,004-question comparison remains the primary result. The other 134 questions that E4 corrected were failures for E3; those changes can reflect formatting, calculation, or both.
 
 ### Accuracy by number of reference steps
 
@@ -71,15 +77,15 @@ Twelve separate hand-authored pairs change a value, reverse a comparison, or add
 | E3 | 15/24 | 7/12 | 2/4 | 2/4 | 3/4 |
 | E4 | 21/24 | 10/12 | 3/4 | 3/4 | 4/4 |
 
-All aggregate tables are in [results/summary](results/summary).
+All aggregate tables are in [results/summary](results/summary). A separate [post-hoc analysis](notes/paired_analysis.md) compares test questions that share the same evidence.
 
 ## Training
 
 The base model was loaded in 4-bit NF4 with double quantization and FP16 computation. LoRA adapters were attached to the attention projections (`q_proj`, `k_proj`, `v_proj`, `o_proj`) and MLP projections (`gate_proj`, `up_proj`, `down_proj`), with rank 16, alpha 32, and dropout 0.05. This gave 18,464,768 trainable parameters, about 1.18% of the model.
 
-Training used 5,424 examples for two epochs (678 steps), with an effective batch size of 16 (microbatch 2, gradient accumulation 8), learning rate 2e-4, cosine decay, 5% warmup, and seed 42. The loss covered only the target program and the end-of-turn token. The [training configuration](results/summary/training_config.json) records the model revision and package versions.
+Training used 5,424 examples for two epochs (678 scheduled updates), with an effective batch size of 16 (microbatch 2, gradient accumulation 8), learning rate 2e-4, cosine decay, 5% warmup, and seed 42. The loss covered only the target program and the end-of-turn token. The [training configuration](results/summary/training_config.json) records the model revision and package versions.
 
-A short trial on 32 examples checked the training loop. Full training then started from the original base model with a fresh adapter. It took about 71 minutes on one NVIDIA T4 and peaked at 4.45 GB of allocated GPU memory. Mean training loss was 0.1235 in epoch 1 and 0.0489 in epoch 2.
+A short trial on 32 examples checked the training loop. Full training then started from the original base model with a fresh adapter. It took about 71 minutes on one NVIDIA T4 and peaked at 4.45 GiB of allocated GPU memory. Mean training loss was 0.1235 in epoch 1 and 0.0489 in epoch 2.
 
 ![Training loss, learning rate, and gradient norm](results/summary/training_curves.png)
 
@@ -92,7 +98,7 @@ A short trial on 32 examples checked the training loop. Full training then start
 | E4, epoch 1 | 148 (74.0%) |
 | E4, epoch 2 | 149 (74.5%) |
 
-Epoch 2 was selected using development accuracy before running the test set. The two epochs differ by only one development question.
+Epoch 2 was selected using development accuracy before running the test set. It answered only one more development question correctly than epoch 1.
 
 ## Evaluation protocol
 
@@ -128,7 +134,17 @@ python -m src.prepare_eval
 
 The builder checks the stored manifest against the source dataset and creates `FinCalc-eval.zip`.
 
-To reproduce training and evaluation, import the [Kaggle notebook](notebooks/fincalc_kaggle.ipynb) into Kaggle, enable a GPU and internet, and run the cells from top to bottom. The notebook downloads the project and data and builds the evaluation inputs automatically. The original final evaluation took about 63 minutes. Model weights and individual predictions are kept outside this repository.
+To reproduce training and evaluation, import the [Kaggle notebook](notebooks/fincalc_kaggle.ipynb) into Kaggle and enable a GPU and internet. The first code cell defaults to the reviewed source commit [`943e3606832289960fb3b52e26eb7f075b9dee87`](https://github.com/Ayush-Gaud/fincalc-slm/commit/943e3606832289960fb3b52e26eb7f075b9dee87). The notebook published in the following documentation commit loads this revision automatically. Run the cells from top to bottom. The notebook checks out that commit, installs the recorded library versions while preserving Kaggle's PyTorch build, and reports any version differences. It builds the evaluation inputs from the same checkout and writes new evaluation results to `/kaggle/working/fincalc-eval-v3`.
+
+GPU dependencies are listed separately in [requirements-eval.txt](requirements-eval.txt); [requirements.txt](requirements.txt) contains the CPU test dependency. The current evaluator requires a new output folder when starting from an archive created by the original evaluator. Historical predictions can still be rescored offline.
+
+### Verification status
+
+- The original training and evaluation were completed in one interactive Kaggle session. The original final evaluation took about 63 minutes.
+- In a separate fresh Kaggle session on a Tesla T4, the saved epoch 2 adapter was loaded onto a fresh base model. All recorded library versions matched. All four development prompts matched the original inputs, and all four generated outputs matched with the adapter disabled and all four with it enabled. This checks repeatability on one batch.
+- The cleaned sequential notebook and the updated evaluation checks have been checked locally on CPU. They have not been run end to end on Kaggle.
+
+Model weights and individual predictions are kept outside this repository.
 
 ## Limitations
 
