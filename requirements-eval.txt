@@ -1,8 +1,8 @@
-# Only for a fresh environment. For the running Kaggle notebook, reuse its
-# existing training packages. The exact versions are recorded in E4/config.json.
-torch
-transformers
-peft
-accelerate
-bitsandbytes
+# GPU evaluation environment. Install a CUDA-enabled PyTorch build separately.
+# The original Kaggle run used torch==2.11.0+cu130.
+# Use: python -m pip install -r requirements-eval.txt
+transformers==5.20.2
+peft==0.21.2
+accelerate==1.15.0
+bitsandbytes==0.51.0
 matplotlib
