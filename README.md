@@ -8,6 +8,8 @@ The model reads a question and the facts needed to answer it. It then writes a s
 
 On 1,004 test questions, the fine-tuned model got **76.0%** right. The base model got **25.5%** right, even with three solved examples in its prompt.
 
+The [Kaggle notebook](https://www.kaggle.com/code/ayushgaud0410/fine-tuning-qwen) shows the full run with its outputs.
+
 ## Results
 
 | Run | Setup | Correct | Wrong | Failed | Accuracy |
