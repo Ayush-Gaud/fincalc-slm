@@ -1,4 +1,4 @@
-"""Load FinQA, filter the one- and two-step arithmetic subset, and freeze IDs."""
+"""Load FinQA and keep the one- and two-step arithmetic questions."""
 
 from __future__ import annotations
 
@@ -74,7 +74,7 @@ def ordered_gold_evidence(example: dict) -> List[Tuple[str, str]]:
 
 
 def format_evidence(example: dict) -> str:
-    """Match E4 inputs. Source keys control order but never appear as labels."""
+    """Join the facts in report order, without FinQA's labels."""
     return "\n".join(text.strip() for _, text in ordered_gold_evidence(example))
 
 
@@ -170,11 +170,6 @@ def write_manifest(path: Path = MANIFEST_PATH) -> dict:
 def load_manifest(path: Path = MANIFEST_PATH) -> dict:
     with path.open(encoding="utf-8") as handle:
         return json.load(handle)
-
-
-def eligible_ids(split: str, manifest: Optional[dict] = None) -> List[str]:
-    data = manifest if manifest is not None else load_manifest()
-    return list(data["splits"][split]["ids"])
 
 
 if __name__ == "__main__":

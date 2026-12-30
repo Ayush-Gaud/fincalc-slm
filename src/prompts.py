@@ -1,4 +1,4 @@
-"""Starting prompts. Freeze the exact text after inspecting development outputs."""
+"""Prompts used for training and evaluation."""
 
 DIRECT_PROMPT = """Use the financial evidence to answer the question.
 Return only the final numerical answer. Express ratios as decimals.
@@ -24,11 +24,3 @@ Evidence:
 Question:
 {question}
 """
-
-
-def render_direct(question: str, evidence: str) -> str:
-    return DIRECT_PROMPT.format(question=question.strip(), evidence=evidence.strip())
-
-
-def render_program(question: str, evidence: str) -> str:
-    return PROGRAM_PROMPT.format(question=question.strip(), evidence=evidence.strip())
