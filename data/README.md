@@ -1,42 +1,36 @@
 # Data
 
-FinQA is stored locally at `data/raw/FinQA` and is not copied into this folder.
+The questions come from [FinQA](https://github.com/czyssrs/FinQA) (MIT licence). The dataset isn't copied into this repository. To download the version I used, run this from the main folder:
 
-- Source: https://github.com/czyssrs/FinQA
-- Commit: `0f16e2867befa6840783e58be38c9efb9229d742`
-- License: MIT
-
-Download:
-
-```text
+```shell
 git clone https://github.com/czyssrs/FinQA.git data/raw/FinQA
 git -C data/raw/FinQA checkout --detach 0f16e2867befa6840783e58be38c9efb9229d742
 ```
 
-The clone used for this project is pinned to the commit above.
+## Which questions I kept
 
-## Frozen subset
+I kept a question if its reference program has one or two steps using `add`, `subtract`, `multiply` or `divide`, and if FinQA marks the facts needed to answer it. I used FinQA's own train, development and test splits.
 
-`split_manifest.json` keeps official train, development, and public test membership. An example is eligible when its gold program has one or two operations from `add`, `subtract`, `multiply`, and `divide`, and when `gold_inds` and `exe_ans` are present.
-
-| Split | All examples | Eligible |
+| Split | All questions | Kept |
 |---|---:|---:|
 | Train | 6,251 | 5,424 |
-| Dev | 883 | 767 |
+| Development | 883 | 767 |
 | Test | 1,147 | 1,004 |
 
-For the query, the model sees the question and the text values of `gold_inds` in source order (pre-text, table rows, post-text). Each trimmed evidence string occupies its own line. Keys such as `text_0` and `table_2` are used only to order those lines. The query's `program`, `exe_ans`, `answer`, and `steps` stay hidden during generation. E3 prepends three training examples with their reference programs.
+## What the model sees
 
-`evaluation.json` fixes the three E3 training IDs, the original pilot IDs to exclude from development, and the sampling seed. Demonstrations are held constant between development, test and diagnostics. The pilot used different demonstrations and is reported separately.
+The model sees the question and the facts, in the order they appear in the report. FinQA's labels, such as `text_0` and `table_2`, are only used for sorting. The answer and the reference program are never shown for the question being asked. In E3, the prompt also has three solved examples from the training set.
 
-Pages do not overlap across the official splits. The same company and year can still appear on different pages.
+## How answers are compared
 
-## Scoring conventions
+- The model's result is compared with FinQA's `exe_ans`, which is the result of running the reference program.
+- Results are rounded to five decimal places.
+- `23.6%` is read as 0.236, `const_1000000` as 1,000,000 and `const_m1` as -1.
 
-- Score against `exe_ans`, the rounded result of executing the gold program.
-- Round executed results to 5 decimal places, matching the official FinQA evaluator.
-- Parse `23.6%` as `0.236`.
-- Parse `const_1000000` as `1000000` and `const_m1` as `-1`.
-- `answer` is the annotator's written result. It may be rounded, written as a percent, empty, or missing a sign.
+## Files
 
-`diagnostic_pairs.jsonl` holds 12 original probe pairs. They are not FinQA questions and must stay out of training, prompting, and checkpoint selection.
+| File | What it contains |
+|---|---|
+| `split_manifest.json` | The IDs of the questions I kept |
+| `evaluation.json` | The three examples used in E3, the settings for picking 200 development questions, and the 20 questions I used to try out prompts |
+| `diagnostic_pairs.jsonl` | The 12 pairs of questions I wrote. They were not used for training or for choosing the epoch |

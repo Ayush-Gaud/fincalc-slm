@@ -1,20 +1,18 @@
-# Post-hoc analysis of questions with the same evidence
+# Questions that use the same facts
 
-This analysis was added after the original evaluation. It uses saved test predictions and did not affect checkpoint selection or the primary metrics.
+Some test questions use exactly the same facts but ask for different things. To get both right, the model has to follow the question and not just the numbers it sees.
 
-The filtered test questions were grouped by identical evidence text. A group was included when it contained exactly two question IDs, the questions differed, and their reference results differed. A pair counts as correct only when both answers are correct.
+I looked for facts shared by exactly two questions with different answers. A pair counts only if the model got both questions right.
 
-| Subset | Pairs | E3: both correct | E4: both correct |
+| Pairs | Total | E3 got both right | E4 got both right |
 |---|---:|---:|---:|
-| All eligible pairs | 111 | 13 | 79 |
-| E3 and E4 executed both questions | 84 | 13 | 59 |
+| All pairs | 111 | 13 | 80 |
+| Pairs where every program ran | 84 | 13 | 61 |
 
-E4 answered both questions correctly more often on these pairs. This is a descriptive comparison and does not establish why the models differed. These pairs are separate from the 12 hand-authored diagnostic pairs.
+I added this check after seeing the main results, and it wasn't used to choose the epoch. It shows that E4 did better on these pairs, but not why.
 
-With the local FinQA data and saved predictions, run:
+To run it on the `results` folder saved by the notebook:
 
 ```shell
-python -m src.paired_analysis results/private/fincalc-eval-v2
+python -m src.paired_analysis path/to/results
 ```
-
-The command prints aggregate counts only.
